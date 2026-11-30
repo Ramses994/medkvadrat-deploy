@@ -54,10 +54,17 @@ services:
       AUTH_PILOT_WHITELIST: ${AUTH_PILOT_WHITELIST:-}
       # Required when AUTH_MODE=pilot: the API does not start without it.
       AUTH_PILOT_CODE: ${AUTH_PILOT_CODE:-}
+      # Empty = auto (pilot always; also when whitelist is non-empty). true forces whitelist in any mode.
+      # Safe for existing stands: unset keeps previous behaviour.
+      AUTH_ENFORCE_WHITELIST: ${AUTH_ENFORCE_WHITELIST:-}
       JWT_SECRET: ${JWT_SECRET}
       JWT_ISSUER: ${JWT_ISSUER:-medkvadrat-patient-api}
       OTP_HMAC_SECRET: ${OTP_HMAC_SECRET}
       OTP_TTL_SECONDS: ${OTP_TTL_SECONDS:-300}
+      OTP_RATE_WINDOW_SECONDS: ${OTP_RATE_WINDOW_SECONDS:-900}
+      OTP_RATE_PHONE_LIMIT: ${OTP_RATE_PHONE_LIMIT:-5}
+      OTP_RATE_IP_LIMIT: ${OTP_RATE_IP_LIMIT:-10}
+      OTP_RATE_MAX_ATTEMPT_LIMIT: ${OTP_RATE_MAX_ATTEMPT_LIMIT:-20}
       # Web cabinet session cookie lk_refresh. Stand without TLS: LK_COOKIE_SECURE=false.
       LK_COOKIE_SECURE: ${LK_COOKIE_SECURE:-true}
       LK_WEB_REFRESH_TTL_HOURS: ${LK_WEB_REFRESH_TTL_HOURS:-12}
