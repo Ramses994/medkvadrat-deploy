@@ -77,6 +77,9 @@ services:
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-МедКвадрат}
       SMTP_TLS: ${SMTP_TLS:-starttls}
+      # MAX OTP: internal HTTP на max-bot (docker DNS, сеть internal).
+      MAX_BOT_INTERNAL_URL: ${MAX_BOT_INTERNAL_URL:-http://max-bot:8081}
+      BOT_INTERNAL_TOKEN: ${BOT_INTERNAL_TOKEN:-}
     volumes:
       - gateway-data:/app/data
     ports:
@@ -115,6 +118,9 @@ services:
       BOT_CONSENT_SERVICE_VERSION: ${BOT_CONSENT_SERVICE_VERSION:-service-v1}
       BOT_CONSENT_ADS_VERSION: ${BOT_CONSENT_ADS_VERSION:-ads-v1}
       MAX_CONTACT_DEBUG: ${MAX_CONTACT_DEBUG:-0}
+      # Внутренний HTTP для доставки OTP из API (без публикации порта на хост).
+      INTERNAL_LISTEN: :8081
+      BOT_INTERNAL_TOKEN: ${BOT_INTERNAL_TOKEN:-}
     depends_on:
       api-gateway:
         condition: service_healthy
