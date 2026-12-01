@@ -87,6 +87,9 @@ services:
       # MAX OTP: internal HTTP на max-bot (docker DNS, сеть internal).
       MAX_BOT_INTERNAL_URL: ${MAX_BOT_INTERNAL_URL:-http://max-bot:8081}
       BOT_INTERNAL_TOKEN: ${BOT_INTERNAL_TOKEN:-}
+      # LK-1o: те же CSV, что у max-bot — для вкладки «Пилот» (from_env / pilot-add).
+      BOT_LINK_ALLOWLIST_PATIENTS: ${BOT_LINK_ALLOWLIST_PATIENTS:-}
+      REMINDER_ALLOWLIST_PATIENTS: ${REMINDER_ALLOWLIST_PATIENTS:-}
     volumes:
       - gateway-data:/app/data
     ports:
@@ -119,6 +122,8 @@ services:
       DB_PATH: /app/data/bot.db
       BOT_LINK_ALLOWLIST_PATIENTS: ${BOT_LINK_ALLOWLIST_PATIENTS:-}
       REMINDER_ALLOWLIST_PATIENTS: ${REMINDER_ALLOWLIST_PATIENTS:-}
+      # LK-1o: опрос GET /api/internal/pilot/bot-policy (сек). Пустой ответ/ошибка не отвязывает.
+      PILOT_POLICY_POLL_SEC: ${PILOT_POLICY_POLL_SEC:-60}
       BOOKING_NOTICE_ENABLED: ${BOOKING_NOTICE_ENABLED:-false}
       BOT_CONSENT_ENABLED: ${BOT_CONSENT_ENABLED:-false}
       BOT_CONSENT_ADS_ENABLED: ${BOT_CONSENT_ADS_ENABLED:-false}
