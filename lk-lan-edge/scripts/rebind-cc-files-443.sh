@@ -26,8 +26,9 @@ import sys
 
 path = Path(sys.argv[1])
 text = path.read_text(encoding="utf-8")
+# Match any host IP publish of :443 -> container :443 (quoted or bare).
 new, n = re.subn(
-    r"(['\"]?)192\.168\.2\.104:443:443(/tcp)?(['\"]?)",
+    r"(['\"]?)(?:\d{1,3}(?:\.\d{1,3}){3}):443:443(/tcp)?(['\"]?)",
     r"\g<1>127.0.0.1:7443:443\g<2>\g<3>",
     text,
 )
