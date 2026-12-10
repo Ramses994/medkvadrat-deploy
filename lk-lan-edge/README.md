@@ -11,7 +11,9 @@ office traffic through the public VPS hairpin path.
 | nginx | `127.0.0.1:10443` | LE cert + reverse proxy **only** to `http://127.0.0.1:8083` + HSTS |
 | cc-files | `127.0.0.1:7443` | rebound from LAN `:443` |
 
-Does **not** publish API (`:8082` is loopback-only in compose). Does **not** change
+Does **not** publish API (`:8082` is loopback-only in compose). Staff UI for LAN is
+restored via `staff-dash-proxy` on `192.168.2.104:8082` **only** for `/dashboard*`
+(`docker compose -f docker-compose.staff-dash.yml up -d`). Does **not** change
 `DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
 
 Does **not** duplicate patient-web `Cache-Control` / `X-Frame-Options` / `X-Content-Type-Options`.

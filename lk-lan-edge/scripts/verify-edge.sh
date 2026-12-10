@@ -25,6 +25,15 @@ for c in medkvadrat-lk-lan-haproxy medkvadrat-lk-lan-nginx medkvadrat-patient-we
   fi
 done
 
+echo "=== staff dash proxy ==="
+if docker inspect medkvadrat-staff-dash-proxy >/dev/null 2>&1; then
+  echo "ctr medkvadrat-staff-dash-proxy $(docker inspect -f '{{.State.Status}}' medkvadrat-staff-dash-proxy)"
+else
+  echo "ctr medkvadrat-staff-dash-proxy missing"
+fi
+echo "lan_dash_http $(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/dashboard || true)"
+echo "lan_api_blocked_http $(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/api/health || true)"
+
 echo "=== health ==="
 code=$(curl -s -o /tmp/lk_health.json -w "%{http_code}" http://127.0.0.1:8082/api/health || true)
 echo "api_health_http $code"
