@@ -26,7 +26,7 @@ echo 'ssh-ed25519 AAAA... lk-lan-edge-cert-sync' >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 ```
 
-Probe from **srv-zab** (replace USER and TS_IP):
+Probe from **srv-zab** (replace `USER` and `TS_IP`):
 
 ```bash
 ssh -i ~/.ssh/lk_vps_deploy -o IdentitiesOnly=yes -o BatchMode=yes \
@@ -43,7 +43,7 @@ In the forward-lookup zone for the cabinet domain:
 2. Delete `lk` **A** records pointing at the public VPS (keep public DNS unchanged).
 3. Create/set **A** `lk` → `192.168.2.104`, TTL ≤ 300 during rollout.
 
-LAN checks:
+LAN checks (workstation):
 
 ```bat
 ipconfig /flushdns
@@ -56,24 +56,25 @@ Public resolver may still return the VPS A (expected split-horizon).
 
 ## 3) Free :443, install edge, sync certs, start
 
-On **srv-zab** (interactive sudo password once):
+On **srv-zab** (interactive sudo password once for step A):
 
 ```bash
+# A) sudo once: copy edge tree to /opt + rebind cc-files to loopback :7443
 cd ~/medkvadrat/lk-lan-edge
 bash scripts/install-on-stand.sh
-```
 
-This rebinds `cc-files-proxy` publish to `127.0.0.1:7443` and keeps API on `127.0.0.1:8082`.
-
-Then:
-
-```bash
-# from the same tree that holds certs/ (prefer /opt copy after install)
+# B) pull LE material (needs step 1 success)
 cd /opt/medkvadrat/lk-lan-edge
 bash scripts/sync-certs-from-vps.sh USER@TS_IP
+
+# C) start HAProxy SNI + TLS nginx → :8083; also refreshes staff-dash :8082
 bash scripts/start-edge.sh
 bash scripts/verify-edge.sh
 ```
+
+`install-on-stand.sh` rebinds `cc-files-proxy` to `127.0.0.1:7443`, keeps API on
+`127.0.0.1:8082`, and ensures staff-dash LAN front on `192.168.2.104:8082`
+(`/dashboard*` only).
 
 ## 4) Functional checks (`patient_id=1587578`)
 

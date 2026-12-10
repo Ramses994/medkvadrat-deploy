@@ -12,11 +12,11 @@ office traffic through the public VPS hairpin path.
 | cc-files | `127.0.0.1:7443` | rebound from LAN `:443` |
 
 Does **not** publish API (`:8082` is loopback-only in compose). Staff UI for LAN is
-restored via `staff-dash-proxy` on `192.168.2.104:8082` **only** for `/dashboard*`
-(`bash scripts/start-staff-dash-proxy.sh`). The start script also applies
-`docker-compose.api-dash-proxy.yml` so dashboard CIDR accepts the docker-bridge
-peer created by loopback publish; nginx keeps `allow 192.168.0.0/16`. Does **not**
-change `DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
+`staff-dash-proxy` on `192.168.2.104:8082` **only** for `/dashboard*` — declared in
+the **main** `docker-compose.yml` so `deploy.sh` / Actions `docker compose up -d`
+keep it alive. Dashboard CIDR default includes `172.16.0.0/12` (docker-proxy peer);
+nginx keeps `allow 192.168.0.0/16`. Manual helper: `bash scripts/start-staff-dash-proxy.sh`.
+Does **not** change `DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
 
 Does **not** duplicate patient-web `Cache-Control` / `X-Frame-Options` / `X-Content-Type-Options`.
 

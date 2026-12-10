@@ -42,6 +42,11 @@ docker exec medkvadrat-lk-lan-nginx nginx -t
 docker exec medkvadrat-lk-lan-haproxy haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
 echo "edge_up 1"
 
+# Staff dashboard LAN front is independent of TLS edge; keep it up across edge restarts.
+if [[ -x "${EDGE_DIR}/scripts/start-staff-dash-proxy.sh" ]]; then
+  bash "${EDGE_DIR}/scripts/start-staff-dash-proxy.sh" || echo "staff_dash_proxy_warn"
+fi
+
 # Confirm ownership after start
 sleep 1
 ss -lnt | awk '/192.168.2.104:443|127.0.0.1:10443|127.0.0.1:7443|127.0.0.1:8082|:8083|:80 / {print "listen", $4}'

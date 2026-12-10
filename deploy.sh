@@ -69,6 +69,19 @@ if [ "$(docker inspect -f '{{.State.Status}}' medkvadrat-max-bot 2>/dev/null)" !
 fi
 echo "  ✓ max-bot в running"
 
+if [ "$(docker inspect -f '{{.State.Status}}' medkvadrat-staff-dash-proxy 2>/dev/null)" != "running" ]; then
+    echo "  ✗ staff-dash-proxy не в состоянии running"
+    docker compose logs staff-dash-proxy --tail=50
+    exit 1
+fi
+echo "  ✓ staff-dash-proxy в running"
+
+if ! ss -lnt | grep -q '127.0.0.1:8082'; then
+    echo "  ✗ api-gateway не слушает loopback :8082"
+    exit 1
+fi
+echo "  ✓ api-gateway loopback :8082"
+
 echo ""
 echo "✓ Деплой завершён"
 echo ""

@@ -56,6 +56,9 @@ print("env_db_ro_user", env.get("DB_USER") == "svc_patient_api_ro")
 PY
 fi
 
+echo "step staff_dash_proxy"
+COMPOSE_DIR="$(dirname "${COMPOSE}")" bash "${ROOT}/scripts/start-staff-dash-proxy.sh" || true
+
 echo "install_prep_done 1"
 echo "next_sync_certs"
 echo "next_start_edge"

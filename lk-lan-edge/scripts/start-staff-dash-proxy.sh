@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Start LAN staff-dashboard proxy ( /dashboard only → 127.0.0.1:8082 ).
+# Ensure LAN staff-dashboard proxy ( /dashboard only → 127.0.0.1:8082 ).
+# Prefer the main medkvadrat-deploy compose (survives deploy); fall back to edge-only file.
 set -euo pipefail
 EDGE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-cd "${EDGE_DIR}"
-
-# Stand compose checkout used by the deploy runner (override via COMPOSE_DIR).
 COMPOSE_DIR="${COMPOSE_DIR:-/home/administrator/actions-runner-deploy/actions-runner/_work/medkvadrat-deploy/medkvadrat-deploy}"
 
 if ! ss -lnt | grep -q '127.0.0.1:8082'; then
@@ -12,28 +10,33 @@ if ! ss -lnt | grep -q '127.0.0.1:8082'; then
   exit 2
 fi
 
-# Must not collide with a full api-gateway publish on the LAN address.
-if ss -lnt | grep -q '192.168.2.104:8082'; then
-  if ! docker inspect medkvadrat-staff-dash-proxy >/dev/null 2>&1; then
-    echo "stand_8082_busy"
-    exit 3
+if [[ -f "${COMPOSE_DIR}/docker-compose.yml" && -f "${COMPOSE_DIR}/lk-lan-edge/staff-dash-nginx.conf" ]]; then
+  # Sync nginx conf + ensure CIDR default from main compose (no .env edit).
+  mkdir -p "${COMPOSE_DIR}/lk-lan-edge"
+  cp -f "${EDGE_DIR}/staff-dash-nginx.conf" "${COMPOSE_DIR}/lk-lan-edge/staff-dash-nginx.conf"
+  if [[ -f "${EDGE_DIR}/docker-compose.api-dash-proxy.yml" ]]; then
+    cp -f "${EDGE_DIR}/docker-compose.api-dash-proxy.yml" "${COMPOSE_DIR}/docker-compose.api-dash-proxy.yml"
   fi
-fi
-
-# Peer after loopback publish is docker-bridge; expand dashboard CIDR without touching .env.
-if [[ -f "${COMPOSE_DIR}/docker-compose.yml" ]]; then
-  cp -f "${EDGE_DIR}/docker-compose.api-dash-proxy.yml" "${COMPOSE_DIR}/docker-compose.api-dash-proxy.yml"
-  docker compose \
-    -f "${COMPOSE_DIR}/docker-compose.yml" \
-    -f "${COMPOSE_DIR}/docker-compose.api-dash-proxy.yml" \
-    up -d api-gateway
-  echo "api_dash_cidr_proxy 1"
+  cd "${COMPOSE_DIR}"
+  if [[ -f docker-compose.api-dash-proxy.yml ]]; then
+    docker compose -f docker-compose.yml -f docker-compose.api-dash-proxy.yml up -d api-gateway staff-dash-proxy
+  else
+    docker compose up -d api-gateway staff-dash-proxy
+  fi
+  echo "staff_dash_via_main_compose 1"
 else
-  echo "compose_dir_missing"
-  exit 4
+  # Legacy path: edge-local compose only.
+  cd "${EDGE_DIR}"
+  if ss -lnt | grep -q '192.168.2.104:8082'; then
+    if ! docker inspect medkvadrat-staff-dash-proxy >/dev/null 2>&1; then
+      echo "stand_8082_busy"
+      exit 3
+    fi
+  fi
+  docker compose -f docker-compose.staff-dash.yml up -d --force-recreate
+  echo "staff_dash_via_edge_compose 1"
 fi
 
-docker compose -f docker-compose.staff-dash.yml up -d --force-recreate
 docker exec medkvadrat-staff-dash-proxy nginx -t
 echo "staff_dash_proxy_up 1"
 ss -lnt | awk '/8082/ {print "listen", $4}'
