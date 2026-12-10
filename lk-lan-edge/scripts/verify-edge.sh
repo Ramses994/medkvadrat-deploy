@@ -32,7 +32,9 @@ else
   echo "ctr medkvadrat-staff-dash-proxy missing"
 fi
 echo "lan_dash_http $(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/dashboard || true)"
+echo "lan_dash_login_http $(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/dashboard/login || true)"
 echo "lan_api_blocked_http $(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/api/health || true)"
+echo "listen_staff_lan_8082 $(ss -lnt | awk '$4=="192.168.2.104:8082"{print "ok"}')"
 
 echo "=== health ==="
 code=$(curl -s -o /tmp/lk_health.json -w "%{http_code}" http://127.0.0.1:8082/api/health || true)

@@ -13,8 +13,10 @@ office traffic through the public VPS hairpin path.
 
 Does **not** publish API (`:8082` is loopback-only in compose). Staff UI for LAN is
 restored via `staff-dash-proxy` on `192.168.2.104:8082` **only** for `/dashboard*`
-(`docker compose -f docker-compose.staff-dash.yml up -d`). Does **not** change
-`DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
+(`bash scripts/start-staff-dash-proxy.sh`). The start script also applies
+`docker-compose.api-dash-proxy.yml` so dashboard CIDR accepts the docker-bridge
+peer created by loopback publish; nginx keeps `allow 192.168.0.0/16`. Does **not**
+change `DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
 
 Does **not** duplicate patient-web `Cache-Control` / `X-Frame-Options` / `X-Content-Type-Options`.
 
