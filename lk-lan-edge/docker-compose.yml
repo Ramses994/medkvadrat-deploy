@@ -1,0 +1,32 @@
+# LAN HTTPS edge for the patient cabinet on srv-zab.
+# Requires: certs in ./certs (fullchain.pem + privkey.pem), cc-files :443 rebound to 127.0.0.1:7443.
+# Does not modify the main stack .env (DB_*, REMINDER_ENABLED, LK_COOKIE_SECURE stay untouched).
+
+services:
+  lk-lan-edge:
+    image: nginx:1.27-alpine
+    container_name: medkvadrat-lk-lan-edge
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/certs:ro
+      - ./logs:/var/log/nginx
+    # Host network: listens on 192.168.2.104:443 (stream) and 127.0.0.1:10443 (TLS).
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

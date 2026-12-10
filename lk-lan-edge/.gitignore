@@ -1,0 +1,8 @@
+certs/
+certs.prev/
+certs.staging/
+certs.staging-push/
+logs/
+*.pem
+*.key
+*.crt

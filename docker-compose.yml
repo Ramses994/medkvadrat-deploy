@@ -93,9 +93,9 @@ services:
     volumes:
       - gateway-data:/app/data
     ports:
-      # Наружу публикуем только для отладки и для возможности дёрнуть
-      # из других внутренних сервисов клиники. Если не нужно — убрать.
-      - "8082:8080"
+      # Только loopback: API не должен быть доступен из пользовательских LAN/лишних узлов tailnet.
+      # Сервисы compose ходят в api-gateway по внутренней сети, не через host-порт.
+      - "127.0.0.1:8082:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
       interval: 30s
