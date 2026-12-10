@@ -91,9 +91,9 @@ rmdir "${STAGE}" 2>/dev/null || rm -rf "${STAGE}"
 echo "certs_installed 1"
 
 # Validate and reload edge if running.
-if docker inspect medkvadrat-lk-lan-edge >/dev/null 2>&1; then
-  if docker exec medkvadrat-lk-lan-edge nginx -t; then
-    docker exec medkvadrat-lk-lan-edge nginx -s reload
+if docker inspect medkvadrat-lk-lan-nginx >/dev/null 2>&1; then
+  if docker exec medkvadrat-lk-lan-nginx nginx -t; then
+    docker exec medkvadrat-lk-lan-nginx nginx -s reload
     echo "edge_reload 1"
   else
     echo "edge_nginx_t_failed 1"

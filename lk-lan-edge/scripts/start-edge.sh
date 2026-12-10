@@ -23,6 +23,7 @@ PY
 
 mkdir -p logs
 docker compose -f docker-compose.yml up -d --force-recreate
-docker exec medkvadrat-lk-lan-edge nginx -t
+docker exec medkvadrat-lk-lan-nginx nginx -t
+docker exec medkvadrat-lk-lan-haproxy haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
 echo "edge_up 1"
 ss -lnt | awk '/192.168.2.104:443|:10443|:7443/ {print "listen", $4}'

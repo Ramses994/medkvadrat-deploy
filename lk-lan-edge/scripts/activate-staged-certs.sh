@@ -30,9 +30,9 @@ install -m 640 "${STAGE_PUSH}/fullchain.pem" "${CERT_DIR}/fullchain.pem"
 install -m 600 "${STAGE_PUSH}/privkey.pem" "${CERT_DIR}/privkey.pem"
 rm -f "${STAGE_PUSH}/fullchain.pem" "${STAGE_PUSH}/privkey.pem"
 
-if docker inspect medkvadrat-lk-lan-edge >/dev/null 2>&1; then
-  docker exec medkvadrat-lk-lan-edge nginx -t
-  docker exec medkvadrat-lk-lan-edge nginx -s reload
+if docker inspect medkvadrat-lk-lan-nginx >/dev/null 2>&1; then
+  docker exec medkvadrat-lk-lan-nginx nginx -t
+  docker exec medkvadrat-lk-lan-nginx nginx -s reload
   echo "edge_reload 1"
 fi
 echo "activated 1"
