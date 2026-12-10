@@ -18,15 +18,19 @@ Does **not** duplicate patient-web `Cache-Control` / `X-Frame-Options` / `X-Cont
 
 ## Activate
 
+Full operator runbook: `../docs/lk/lan-edge-activation.md` (VPS key, AD DNS, sudo rebind, sync, start, verify).
+
 ```bash
-# from this directory on srv-zab (sudo once)
+# on srv-zab — sudo once for cc-files rebind
 bash scripts/install-on-stand.sh
-# install ~/.ssh/lk_vps_deploy.pub on the VPS (authorized_keys), then:
+# after pubkey is on VPS and AD DNS is updated:
+cd /opt/medkvadrat/lk-lan-edge
 bash scripts/sync-certs-from-vps.sh user@<vps-tailscale-ipv4>
 bash scripts/start-edge.sh
+bash scripts/verify-edge.sh
 ```
 
-AD DNS steps: `../docs/lk/lan-split-dns.md`
+AD DNS record sheet: `../docs/lk/lan-split-dns.md`
 
 ## X-Forwarded-For
 

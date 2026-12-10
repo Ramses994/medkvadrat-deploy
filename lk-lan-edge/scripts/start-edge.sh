@@ -1,29 +1,56 @@
 #!/usr/bin/env bash
-# Start / recreate medkvadrat-lk-lan-edge after certs are in place and cc-files rebound.
+# Start HAProxy SNI + nginx TLS terminator after certs exist and cc-files is on :7443.
 set -euo pipefail
 EDGE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${EDGE_DIR}"
+CHECK_PY="${EDGE_DIR}/scripts/lib-cert-check.py"
 
 if [[ ! -f certs/fullchain.pem || ! -f certs/privkey.pem ]]; then
   echo "certs_missing"
   exit 2
 fi
+python3 "${CHECK_PY}" certs
 
-# Quick modulus check
-python3 - <<'PY'
-import subprocess
-from pathlib import Path
-full = Path("certs/fullchain.pem")
-key = Path("certs/privkey.pem")
-pub = subprocess.check_output(["openssl", "x509", "-noout", "-modulus", "-in", str(full)], text=True)
-priv = subprocess.check_output(["openssl", "rsa", "-noout", "-modulus", "-in", str(key)], text=True)
-assert pub.strip() == priv.strip()
-print("modulus_match 1")
-PY
+if ! ss -lnt | grep -q '127.0.0.1:7443'; then
+  echo "cc_files_7443_missing_run_rebind_first"
+  exit 3
+fi
+
+if ss -lnt | grep -q '192.168.2.104:443'; then
+  # If our haproxy is not yet up, 443 must be free.
+  if ! docker inspect medkvadrat-lk-lan-haproxy >/dev/null 2>&1; then
+    echo "stand_443_busy_rebind_cc_files_first"
+    exit 4
+  fi
+fi
+
+if ! ss -lnt | grep -q '127.0.0.1:8082'; then
+  echo "api_loopback_missing"
+  exit 5
+fi
+if ! ss -lnt | grep -qE '(:8083\s)|(\*:8083)'; then
+  # published docker port may show 0.0.0.0:8083
+  if ! ss -lnt | grep -q ':8083'; then
+    echo "web_8083_missing"
+    exit 6
+  fi
+fi
 
 mkdir -p logs
 docker compose -f docker-compose.yml up -d --force-recreate
 docker exec medkvadrat-lk-lan-nginx nginx -t
 docker exec medkvadrat-lk-lan-haproxy haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
 echo "edge_up 1"
-ss -lnt | awk '/192.168.2.104:443|:10443|:7443/ {print "listen", $4}'
+
+# Confirm ownership after start
+sleep 1
+ss -lnt | awk '/192.168.2.104:443|127.0.0.1:10443|127.0.0.1:7443|127.0.0.1:8082|:8083|:80 / {print "listen", $4}'
+if ! ss -lnt | grep -q '192.168.2.104:443'; then
+  echo "stand_443_not_listening"
+  exit 7
+fi
+if ! ss -lnt | grep -q '127.0.0.1:10443'; then
+  echo "tls_terminator_missing"
+  exit 8
+fi
+echo "start_ok 1"
