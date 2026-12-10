@@ -1,12 +1,17 @@
 # LAN HTTPS edge for the patient cabinet on srv-zab.
 # Requires: certs in ./certs, cc-files :443 rebound to 127.0.0.1:7443.
 # Does not modify stack .env (DB_*, REMINDER_ENABLED, LK_COOKIE_SECURE).
+#
+# Do not use cap_drop:ALL / read_only here: host bind to :443 and reading
+# administrator-owned LE material need default capabilities (DAC_OVERRIDE).
 
 services:
   lk-lan-haproxy:
     image: haproxy:2.9-alpine
     container_name: medkvadrat-lk-lan-haproxy
     restart: unless-stopped
+    # Image defaults to user haproxy; host :443 bind needs root or NET_BIND_SERVICE.
+    user: "0:0"
     network_mode: host
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
@@ -14,8 +19,6 @@ services:
       - lk-lan-nginx
     security_opt:
       - no-new-privileges:true
-    cap_drop:
-      - ALL
     cap_add:
       - NET_BIND_SERVICE
     healthcheck:
@@ -35,13 +38,6 @@ services:
       - ./logs:/var/log/nginx
     security_opt:
       - no-new-privileges:true
-    read_only: true
-    tmpfs:
-      - /tmp
-      - /var/cache/nginx
-      - /var/run
-    cap_drop:
-      - ALL
     healthcheck:
       test: ["CMD", "nginx", "-t"]
       interval: 30s

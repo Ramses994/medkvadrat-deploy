@@ -18,6 +18,10 @@ keep it alive. Dashboard CIDR default includes `172.16.0.0/12` (docker-proxy pee
 nginx keeps `allow 192.168.0.0/16`. Manual helper: `bash scripts/start-staff-dash-proxy.sh`.
 Does **not** change `DB_*` / `REMINDER_ENABLED` / `LK_COOKIE_SECURE`.
 
+Edge compose notes: keep configs LF (see `.gitattributes`); HAProxy runs as root
+(`user: "0:0"`) so host `:443` can bind; do not `cap_drop: ALL` on nginx (needs
+DAC to read stand-owned LE material). `start-edge.sh` strips CRLF before up.
+
 Does **not** duplicate patient-web `Cache-Control` / `X-Frame-Options` / `X-Content-Type-Options`.
 
 ## Activate

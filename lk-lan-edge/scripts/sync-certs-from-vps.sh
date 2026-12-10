@@ -46,7 +46,7 @@ scp -i "${SSH_KEY}" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=15 
   "${STAGE}/"
 
 python3 "${CHECK_PY}" "${STAGE}"
-chmod 640 "${STAGE}/fullchain.pem"
+chmod 644 "${STAGE}/fullchain.pem"
 chmod 600 "${STAGE}/privkey.pem"
 
 if [[ -f "${CERT_DIR}/fullchain.pem" && -f "${CERT_DIR}/privkey.pem" ]]; then
@@ -57,8 +57,13 @@ if [[ -f "${CERT_DIR}/fullchain.pem" && -f "${CERT_DIR}/privkey.pem" ]]; then
 fi
 
 # Stage → live only after validation succeeded.
+mkdir -p "${CERT_DIR}"
+chmod 755 "${CERT_DIR}" || true
 mv -f "${STAGE}/fullchain.pem" "${CERT_DIR}/fullchain.pem"
 mv -f "${STAGE}/privkey.pem" "${CERT_DIR}/privkey.pem"
+chmod 644 "${CERT_DIR}/fullchain.pem"
+chmod 600 "${CERT_DIR}/privkey.pem"
+chmod 755 "${CERT_DIR}" || true
 rmdir "${STAGE}" 2>/dev/null || rm -rf "${STAGE}"
 echo "certs_installed 1"
 
