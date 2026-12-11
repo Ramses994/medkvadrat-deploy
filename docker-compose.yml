@@ -71,6 +71,9 @@ services:
       LK_WEB_IDLE_MIN: ${LK_WEB_IDLE_MIN:-20}
       # Browser Origin(s) for X-LK-Client: web. Empty → web auth routes answer 403.
       LK_WEB_ORIGINS: ${LK_WEB_ORIGINS:-}
+      # Medialog VIRTUAL_DISKS_ID → absolute roots inside the container (PDF file mode).
+      # Empty → study list works, /file returns STUDY_UNAVAILABLE. Example: 1:/mnt/disk1,2:/mnt/disk2
+      LK_VIRTUAL_DISK_ROOTS: ${LK_VIRTUAL_DISK_ROOTS:-}
       DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
       DASHBOARD_ADMIN_LOGIN: ${DASHBOARD_ADMIN_LOGIN:-admin}
       DASHBOARD_SECRET: ${DASHBOARD_SECRET:-}
