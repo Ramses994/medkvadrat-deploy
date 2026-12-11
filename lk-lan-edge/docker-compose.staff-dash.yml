@@ -1,0 +1,18 @@
+# Staff dashboard LAN front (path-filter). Independent of TLS edge certs.
+# Restores http://192.168.2.104:8082/dashboard while api-gateway stays on 127.0.0.1:8082.
+
+services:
+  staff-dash-proxy:
+    image: nginx:1.27-alpine
+    container_name: medkvadrat-staff-dash-proxy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./staff-dash-nginx.conf:/etc/nginx/nginx.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -71,12 +71,16 @@ services:
       LK_WEB_IDLE_MIN: ${LK_WEB_IDLE_MIN:-20}
       # Browser Origin(s) for X-LK-Client: web. Empty → web auth routes answer 403.
       LK_WEB_ORIGINS: ${LK_WEB_ORIGINS:-}
+      # Medialog VIRTUAL_DISKS_ID → absolute roots inside the container (PDF file mode).
+      # Empty → study list works, /file returns STUDY_UNAVAILABLE. Example: 1:/mnt/disk1,2:/mnt/disk2
+      LK_VIRTUAL_DISK_ROOTS: ${LK_VIRTUAL_DISK_ROOTS:-}
       DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
       DASHBOARD_ADMIN_LOGIN: ${DASHBOARD_ADMIN_LOGIN:-admin}
       DASHBOARD_SECRET: ${DASHBOARD_SECRET:-}
       DASHBOARD_SESSION_TTL: ${DASHBOARD_SESSION_TTL:-12h}
       DASHBOARD_COOKIE_SECURE: ${DASHBOARD_COOKIE_SECURE:-false}
-      DASHBOARD_ALLOWED_CIDRS: ${DASHBOARD_ALLOWED_CIDRS:-192.168.0.0/16,127.0.0.1/32}
+      # 172.16/12: peer после publish 127.0.0.1:8082 (docker-proxy) при staff-dash-proxy.
+      DASHBOARD_ALLOWED_CIDRS: ${DASHBOARD_ALLOWED_CIDRS:-192.168.0.0/16,127.0.0.1/32,172.16.0.0/12}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -93,9 +97,9 @@ services:
     volumes:
       - gateway-data:/app/data
     ports:
-      # Наружу публикуем только для отладки и для возможности дёрнуть
-      # из других внутренних сервисов клиники. Если не нужно — убрать.
-      - "8082:8080"
+      # Только loopback: API не должен быть доступен из пользовательских LAN/лишних узлов tailnet.
+      # Сервисы compose ходят в api-gateway по внутренней сети, не через host-порт.
+      - "127.0.0.1:8082:8080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/health"]
       interval: 30s
@@ -181,6 +185,31 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  # LAN staff UI only (/dashboard*). Keeps api-gateway on 127.0.0.1:8082.
+  # Survives plain `docker compose up -d` / deploy workflow restarts.
+  staff-dash-proxy:
+    image: nginx:1.27-alpine
+    container_name: medkvadrat-staff-dash-proxy
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    volumes:
+      - ./lk-lan-edge/staff-dash-nginx.conf:/etc/nginx/nginx.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
 
 networks:
   internal:
