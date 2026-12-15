@@ -16,6 +16,7 @@ on:
     paths:
       - 'docker-compose.yml'
       - 'deploy.sh'
+      - 'scripts/preflight-vdisk2-ro.sh'
   workflow_dispatch:
 
 concurrency:
@@ -46,6 +47,15 @@ jobs:
             echo "::error::.env не найден в $(pwd). Создать вручную на сервере из .env.example."
             exit 1
           fi
+
+      - name: Preflight virtual-disk CIFS RO
+        run: |
+          chmod +x scripts/preflight-vdisk2-ro.sh
+          if ! bash scripts/preflight-vdisk2-ro.sh; then
+            echo "::error::preflight_fail class=vdisk_gate"
+            exit 1
+          fi
+          echo "preflight_ok class=vdisk_cifs_ro"
 
       - name: Login to GHCR
         # GITHUB_TOKEN self-hosted раннера имеет read:packages права в организации.

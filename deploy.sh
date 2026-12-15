@@ -48,17 +48,13 @@ if [ -n "${GHCR_TOKEN:-}" ] && [ -n "${GHCR_USER:-}" ]; then
     echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 fi
 
-# --- preflight: virtual-disk RO bind (no remount, no auto-create) ---
+# --- preflight: expected CIFS RO mount (shared with Actions; no remount) ---
 
-if [ ! -d /mnt/vdisk2 ]; then
-    echo "  ✗ virtual-disk bind source missing (host RO mount required)"
+if ! bash ./scripts/preflight-vdisk2-ro.sh; then
+    echo "  ✗ preflight_fail class=vdisk_gate"
     exit 1
 fi
-if ! findmnt -n -o OPTIONS /mnt/vdisk2 2>/dev/null | grep -Eq '(^|,)ro(,|$)'; then
-    echo "  ✗ virtual-disk host mount is not read-only"
-    exit 1
-fi
-echo "  ✓ virtual-disk host RO mount present"
+echo "  ✓ preflight_ok class=vdisk_cifs_ro"
 
 # --- собственно деплой ---
 
