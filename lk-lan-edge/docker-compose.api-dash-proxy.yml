@@ -1,0 +1,10 @@
+# Applied together with the main compose when staff-dash-proxy is used.
+# Loopback publish makes the docker-proxy peer appear as RFC1918 bridge space,
+# not the real LAN client IP. Expand CIDR so the path-filtered nginx front can
+# reach /dashboard*; LAN restriction stays on nginx (allow 192.168.0.0/16).
+# Does NOT edit stand .env; does NOT publish api-gateway to LAN.
+
+services:
+  api-gateway:
+    environment:
+      DASHBOARD_ALLOWED_CIDRS: "192.168.0.0/16,127.0.0.1/32,172.16.0.0/12"

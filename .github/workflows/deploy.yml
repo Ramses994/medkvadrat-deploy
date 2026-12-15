@@ -71,6 +71,34 @@ jobs:
           fi
           echo "✓ max-bot в running"
 
+      - name: Verify staff dashboard LAN front
+        run: |
+          status=$(docker inspect -f '{{.State.Status}}' medkvadrat-staff-dash-proxy 2>/dev/null || echo "not-found")
+          if [ "$status" != "running" ]; then
+            echo "::error::staff-dash-proxy не в состоянии running (status=$status)"
+            docker compose logs staff-dash-proxy --tail=80
+            exit 1
+          fi
+          if ! ss -lnt | grep -q '127.0.0.1:8082'; then
+            echo "::error::api-gateway не слушает 127.0.0.1:8082"
+            exit 1
+          fi
+          if ! ss -lnt | grep -q '192.168.2.104:8082'; then
+            echo "::error::staff-dash-proxy не слушает 192.168.2.104:8082"
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/dashboard/login || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::dashboard login http=$code"
+            exit 1
+          fi
+          api_lan=$(curl -s -o /dev/null -w "%{http_code}" http://192.168.2.104:8082/api/health || true)
+          if [ "$api_lan" != "404" ]; then
+            echo "::error::LAN /api must stay closed (got http=$api_lan)"
+            exit 1
+          fi
+          echo "✓ staff-dash-proxy + loopback API ok"
+
       - name: Final status
         if: always()
         run: docker compose ps

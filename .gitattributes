@@ -1,0 +1,8 @@
+# Edge configs/scripts must be LF — CRLF breaks nginx/haproxy parsers on Linux.
+lk-lan-edge/**/*.sh text eol=lf
+lk-lan-edge/**/*.cfg text eol=lf
+lk-lan-edge/**/*.conf text eol=lf
+lk-lan-edge/**/*.yml text eol=lf
+lk-lan-edge/**/*.yaml text eol=lf
+lk-lan-edge/**/*.py text eol=lf
+lk-lan-edge/**/*.md text eol=lf
