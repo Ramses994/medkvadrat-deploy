@@ -48,6 +48,14 @@ if [ -n "${GHCR_TOKEN:-}" ] && [ -n "${GHCR_USER:-}" ]; then
     echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 fi
 
+# --- preflight: expected CIFS RO mount (shared with Actions; no remount) ---
+
+if ! bash ./scripts/preflight-vdisk2-ro.sh; then
+    echo "  ✗ preflight_fail class=vdisk_gate"
+    exit 1
+fi
+echo "  ✓ preflight_ok class=vdisk_cifs_ro"
+
 # --- собственно деплой ---
 
 echo "→ Пулл новых образов..."

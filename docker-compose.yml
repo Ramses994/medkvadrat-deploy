@@ -96,6 +96,16 @@ services:
       REMINDER_ALLOWLIST_PATIENTS: ${REMINDER_ALLOWLIST_PATIENTS:-}
     volumes:
       - gateway-data:/app/data
+      # Host CIFS RO share (already mounted on the host). Do not remount CIFS here —
+      # only bind the existing host path into the container for PDF file mode.
+      # Must match LK_VIRTUAL_DISK_ROOTS id 2 → /mnt/vdisk2.
+      # Long-form bind: never auto-create the host path if the share is missing.
+      - type: bind
+        source: /mnt/vdisk2
+        target: /mnt/vdisk2
+        read_only: true
+        bind:
+          create_host_path: false
     ports:
       # Только loopback: API не должен быть доступен из пользовательских LAN/лишних узлов tailnet.
       # Сервисы compose ходят в api-gateway по внутренней сети, не через host-порт.
