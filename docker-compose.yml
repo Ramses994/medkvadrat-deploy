@@ -144,6 +144,8 @@ services:
       BOT_CONSENT_SERVICE_VERSION: ${BOT_CONSENT_SERVICE_VERSION:-service-v1}
       BOT_CONSENT_ADS_VERSION: ${BOT_CONSENT_ADS_VERSION:-ads-v1}
       MAX_CONTACT_DEBUG: ${MAX_CONTACT_DEBUG:-0}
+      # Новогодняя строка и короткий праздничный график. Менять в .env и recreate, без rebuild.
+      SEASONAL_NY: ${SEASONAL_NY:-false}
       # Внутренний HTTP для доставки OTP из API (без публикации порта на хост).
       INTERNAL_LISTEN: :8081
       BOT_INTERNAL_TOKEN: ${BOT_INTERNAL_TOKEN:-}
@@ -173,6 +175,8 @@ services:
       API_UPSTREAM: http://api-gateway:8080
       # Телефон клиники на экране «Предстоящих записей нет».
       CLINIC_PHONE: ${LK_CLINIC_PHONE:-}
+      # Новогодняя тема и праздничный график в runtime-config. Менять в .env и recreate, без rebuild.
+      SEASONAL_NY: ${SEASONAL_NY:-true}
     depends_on:
       api-gateway:
         condition: service_healthy
